@@ -1,0 +1,399 @@
+/* SmartAgri AI - Modern Agricultural Technology & Analytics Stylesheet */
+
+:root {
+  --sa-forest-950: #0a2216;
+  --sa-forest-900: #113624;
+  --sa-forest-800: #164a31;
+  --sa-emerald-600: #197a47;
+  --sa-emerald-500: #209657;
+  --sa-mint-100: #e8f6ee;
+  --sa-mint-50: #f4faf6;
+  --sa-bg: #f6faf7;
+  --sa-card: #ffffff;
+  --sa-border: #dcebe1;
+  --sa-text: #14241b;
+  --sa-muted: #546b5d;
+  --sa-radius: 1rem;
+  --sa-shadow: 0 10px 30px rgba(17, 54, 36, 0.06);
+  --sa-shadow-hover: 0 16px 36px rgba(17, 54, 36, 0.11);
+}
+
+body {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background-color: var(--sa-bg);
+  color: var(--sa-text);
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+.font-mono {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Navbar */
+.sa-navbar {
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--sa-border);
+  padding: 0.75rem 0;
+}
+
+.sa-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-weight: 800;
+  font-size: 1.2rem;
+  color: var(--sa-forest-900);
+  text-decoration: none;
+  letter-spacing: -0.02em;
+}
+
+.sa-brand-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: var(--sa-mint-100);
+  color: var(--sa-emerald-600);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid #bfe3cd;
+}
+
+.sa-nav-link {
+  color: var(--sa-muted) !important;
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 0.5rem 0.85rem !important;
+  border-radius: 0.6rem;
+  transition: all 0.2s ease;
+}
+
+.sa-nav-link:hover {
+  color: var(--sa-forest-900) !important;
+  background-color: var(--sa-mint-50);
+}
+
+.sa-nav-link.active {
+  color: var(--sa-emerald-600) !important;
+  background-color: var(--sa-mint-100);
+}
+
+/* Hero Section */
+.sa-hero {
+  background: radial-gradient(circle at 85% 15%, rgba(34, 197, 94, 0.18), transparent 40%),
+              linear-gradient(135deg, var(--sa-forest-950) 0%, var(--sa-forest-900) 55%, var(--sa-forest-800) 100%);
+  color: #ffffff;
+  position: relative;
+  overflow: hidden;
+  padding: 4.5rem 0;
+}
+
+.sa-hero-compact {
+  padding: 2.75rem 0;
+}
+
+.sa-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+  pointer-events: none;
+}
+
+.sa-hero > .container {
+  position: relative;
+  z-index: 2;
+}
+
+.sa-hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #bbf7d0;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.sa-hero-title {
+  font-size: clamp(2.1rem, 4.2vw, 3.35rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+}
+
+.sa-hero-card {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 1.25rem;
+  padding: 1.5rem;
+}
+
+/* Cards & Buttons */
+.sa-card {
+  background: var(--sa-card);
+  border: 1px solid var(--sa-border);
+  border-radius: var(--sa-radius);
+  box-shadow: var(--sa-shadow);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.sa-card-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--sa-shadow-hover);
+}
+
+.sa-btn-primary {
+  background: linear-gradient(135deg, var(--sa-emerald-600), var(--sa-emerald-500));
+  border: none;
+  color: #ffffff !important;
+  font-weight: 700;
+  border-radius: 0.75rem;
+  padding: 0.78rem 1.45rem;
+  box-shadow: 0 8px 20px rgba(25, 122, 71, 0.25);
+  transition: all 0.2s ease;
+}
+
+.sa-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--sa-forest-800), var(--sa-emerald-600));
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(25, 122, 71, 0.32);
+}
+
+.sa-btn-primary:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.sa-btn-outline-light {
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 0.75rem;
+  padding: 0.78rem 1.45rem;
+  transition: all 0.2s ease;
+}
+
+.sa-btn-outline-light:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.sa-icon-box {
+  width: 48px;
+  height: 48px;
+  border-radius: 0.85rem;
+  background: var(--sa-mint-100);
+  color: var(--sa-emerald-600);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  flex-shrink: 0;
+}
+
+.sa-step-num {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--sa-forest-900);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.88rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Form & Upload Dropzone */
+.form-label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--sa-forest-900);
+}
+
+.form-control,
+.form-select {
+  border-radius: 0.65rem;
+  border: 1.5px solid #cfe0d5;
+  padding: 0.65rem 0.9rem;
+  font-size: 0.95rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--sa-emerald-500);
+  box-shadow: 0 0 0 0.2rem rgba(32, 150, 87, 0.16);
+}
+
+.sa-dropzone {
+  border: 2px dashed #9bc7ac;
+  border-radius: 1rem;
+  background: var(--sa-mint-50);
+  padding: 2.25rem 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sa-dropzone:hover,
+.sa-dropzone.dragover {
+  border-color: var(--sa-emerald-600);
+  background: var(--sa-mint-100);
+}
+
+.sa-preview-box {
+  border: 1.5px solid var(--sa-border);
+  border-radius: 1rem;
+  background: #ffffff;
+  padding: 1rem;
+}
+
+.sa-preview-img {
+  max-height: 290px;
+  width: 100%;
+  object-fit: contain;
+  border-radius: 0.75rem;
+  background: #f0f5f2;
+}
+
+/* Status Badges */
+.sa-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+}
+
+.sa-status-healthy {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+
+.sa-status-diseased {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+
+.sa-status-uncertain {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
+/* KPI Cards */
+.sa-kpi-card {
+  background: #ffffff;
+  border: 1px solid var(--sa-border);
+  border-radius: 1rem;
+  padding: 1.2rem;
+  box-shadow: var(--sa-shadow);
+  height: 100%;
+}
+
+.sa-kpi-value {
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: var(--sa-forest-900);
+  line-height: 1.15;
+}
+
+.sa-kpi-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--sa-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Loading Overlay */
+.sa-loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 34, 22, 0.72);
+  backdrop-filter: blur(6px);
+  z-index: 2000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.sa-loading-overlay.active {
+  display: flex;
+}
+
+.sa-loading-modal {
+  background: #ffffff;
+  border-radius: 1.25rem;
+  max-width: 470px;
+  width: 100%;
+  padding: 2rem;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+}
+
+.sa-stage-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.45rem 0;
+  font-size: 0.92rem;
+  color: var(--sa-muted);
+}
+
+.sa-stage-item.active {
+  color: var(--sa-forest-900);
+  font-weight: 700;
+}
+
+.sa-stage-item.done {
+  color: var(--sa-emerald-600);
+  font-weight: 600;
+}
+
+/* Charts & Tables */
+.sa-chart-box {
+  min-height: 360px;
+  width: 100%;
+}
+
+.sa-thumb {
+  width: 52px;
+  height: 52px;
+  object-fit: cover;
+  border-radius: 0.55rem;
+  border: 1px solid var(--sa-border);
+}
+
+.sa-footer {
+  background: var(--sa-forest-950);
+  color: #cbd5e1;
+  padding: 2.5rem 0 1.5rem;
+  margin-top: 4rem;
+}
+
+.sa-footer a {
+  color: #a7f3d0;
+  text-decoration: none;
+}
+
+.sa-footer a:hover {
+  text-decoration: underline;
+}

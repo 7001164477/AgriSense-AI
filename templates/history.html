@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Detection History – SmartAgri AI{% endblock %}
+
+{% block content %}
+<section class="sa-hero sa-hero-compact">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <span class="sa-hero-pill mb-2"><i class="bi bi-database-check"></i> SQLite Persisted Records</span>
+        <h1 class="h2 fw-bold mb-1">Detection History</h1>
+        <p class="mb-0 text-light opacity-75">Search, filter, and open detailed diagnostic & PDF reports for completed leaf analyses.</p>
+      </div>
+      <a href="{{ url_for('detection_page') }}" class="btn sa-btn-primary">
+        <i class="bi bi-camera me-1"></i>New Detection
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="py-4">
+  <div class="container">
+    <div class="sa-card p-3 mb-4">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-3">
+          <label for="histSearch" class="form-label small mb-1">Search User / Location / Disease</label>
+          <input type="text" id="histSearch" class="form-control form-control-sm" placeholder="Search records...">
+        </div>
+        <div class="col-md-2">
+          <label for="histPlant" class="form-label small mb-1">Plant</label>
+          <select id="histPlant" class="form-select form-select-sm">
+            <option value="">All Plants</option>
+            {% for plant in supported_plants %}
+              <option value="{{ plant }}">{{ plant }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label for="histDisease" class="form-label small mb-1">Predicted Disease</label>
+          <select id="histDisease" class="form-select form-select-sm">
+            <option value="">All Diseases</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label for="histStartDate" class="form-label small mb-1">From Date</label>
+          <input type="date" id="histStartDate" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-2">
+          <label for="histEndDate" class="form-label small mb-1">To Date</label>
+          <input type="date" id="histEndDate" class="form-control form-control-sm">
+        </div>
+      </div>
+      <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top small">
+        <span id="histCountLabel" class="text-muted">Loading records...</span>
+        <div class="d-flex gap-2">
+          <button id="histApplyBtn" class="btn btn-success btn-sm fw-semibold">Filter</button>
+          <button id="histResetBtn" class="btn btn-outline-secondary btn-sm">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sa-card p-0 overflow-hidden">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light small text-uppercase">
+            <tr>
+              <th>ID</th>
+              <th>User Name</th>
+              <th>Plant Type</th>
+              <th>Location</th>
+              <th>Leaf Image</th>
+              <th>Predicted Disease</th>
+              <th>Status</th>
+              <th>Confidence</th>
+              <th>Analysis Date</th>
+              <th class="text-end">Report</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody">
+            <tr>
+              <td colspan="10" class="text-center py-4 text-muted">Loading detection history...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/history.js') }}"></script>
+{% endblock %}

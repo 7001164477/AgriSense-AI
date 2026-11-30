@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics Dashboard – SmartAgri AI{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<section class="sa-hero sa-hero-compact">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <span class="sa-hero-pill mb-2"><i class="bi bi-bar-chart-fill"></i> Live Agricultural & ML Telemetry</span>
+        <h1 class="h2 fw-bold mb-1">Analytics Dashboard</h1>
+        <p class="mb-0 text-light opacity-75">Real-time SQLite diagnostics, PlantVillage model benchmarks, and feature correlations.</p>
+      </div>
+      <a href="{{ url_for('detection_page') }}" class="btn sa-btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>Run New Analysis
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="py-4">
+  <div class="container">
+    <!-- Filters Bar -->
+    <div class="sa-card p-3 mb-4">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+          <label for="dashPlantFilter" class="form-label small mb-1">Filter by Plant Category</label>
+          <select id="dashPlantFilter" class="form-select form-select-sm">
+            <option value="">All Supported Plants</option>
+            {% for plant in supported_plants %}
+              <option value="{{ plant }}">{{ plant }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label for="dashStartDate" class="form-label small mb-1">Start Date</label>
+          <input type="date" id="dashStartDate" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-3">
+          <label for="dashEndDate" class="form-label small mb-1">End Date</label>
+          <input type="date" id="dashEndDate" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+          <button id="dashApplyFilters" class="btn btn-success btn-sm flex-fill fw-semibold">Apply</button>
+          <button id="dashResetFilters" class="btn btn-outline-secondary btn-sm">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6 KPI Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="sa-kpi-card">
+          <div class="sa-kpi-label">Total Users</div>
+          <div id="kpiUsers" class="sa-kpi-value mt-2">0</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="sa-kpi-card">
+          <div class="sa-kpi-label">Images Analyzed</div>
+          <div id="kpiImages" class="sa-kpi-value mt-2">0</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="sa-kpi-card">
+          <div class="sa-kpi-label">Plant Categories</div>
+          <div id="kpiPlants" class="sa-kpi-value mt-2">0</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="sa-kpi-card">
+          <div class="sa-kpi-label">Disease Classes</div>
+          <div id="kpiDiseases" class="sa-kpi-value mt-2">0</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="sa-kpi-card">
+          <div class="sa-kpi-label text-success">Healthy Leaves</div>
+          <div id="kpiHealthy" class="sa-kpi-value text-success mt-2">0</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="sa-kpi-card">
+          <div class="sa-kpi-label text-danger">Diseased Leaves</div>
+          <div id="kpiDiseased" class="sa-kpi-value text-danger mt-2">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State Banner for DB-backed charts -->
+    <div id="dashEmptyState" class="alert alert-info d-none mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <i class="bi bi-info-circle-fill me-2"></i>
+          <strong>No live analysis records match the current filters yet.</strong> Live prediction charts will populate automatically once you run a leaf analysis (model evaluation & dataset analytics remain visible below).
+        </div>
+        <a href="{{ url_for('detection_page') }}" class="btn btn-sm btn-success fw-semibold">Analyze First Leaf</a>
+      </div>
+    </div>
+
+    <!-- 10 Plotly Charts Grid -->
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="sa-card p-3">
+          <h6 class="fw-bold mb-2">1. Healthy vs Diseased Distribution (Pie)</h6>
+          <div id="chartHealthyPie" class="sa-chart-box"></div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="sa-card p-3">
+          <h6 class="fw-bold mb-2">2. Disease Category Distribution (Bar)</h6>
+          <div id="chartDiseaseBar" class="sa-chart-box"></div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="sa-card p-3">
+          <h6 class="fw-bold mb-2">3. Plant-wise Disease Analysis (Bar)</h6>
+          <div id="chartPlantBar" class="sa-chart-box"></div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="sa-card p-3">
+          <h6 class="fw-bold mb-2">4. Location-wise Plant Analysis (Bar)</h6>
+          <div id="chartLocationBar" class="sa-chart-box"></div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="sa-card p-3">
+          <h6 class="fw-bold mb-2">5. Disease Frequency (Donut)</h6>
+          <div id="chartDiseaseDonut" class="sa-chart-box"></div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="sa-card p-3">
+          <h6 class="fw-bold mb-2">6. Detection History Timeline (Line)</h6>
+          <div id="chartHistoryLine" class="sa-chart-box"></div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="sa-card p-3">
+          <h6 class="fw-bold mb-2">7. Model Performance Comparison (Bar)</h6>
+          <div id="chartModelPerf" class="sa-chart-box"></div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="sa-card p-3">
+          <h6 class="fw-bold mb-2">8. Confusion Matrix (Heatmap)</h6>
+          <div id="chartConfusionMatrix" class="sa-chart-box"></div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="sa-card p-3">
+          <h6 class="fw-bold mb-2">9. Feature Correlation (Heatmap)</h6>
+          <div id="chartFeatureCorr" class="sa-chart-box"></div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="sa-card p-3">
+          <h6 class="fw-bold mb-2">10. Color Feature Comparison: Healthy vs Diseased (Box Plot)</h6>
+          <div id="chartColorBox" class="sa-chart-box"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

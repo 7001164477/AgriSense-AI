@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+
+{% block title %}SmartAgri AI – Intelligence That Starts With a Leaf{% endblock %}
+
+{% block content %}
+<section class="sa-hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <div class="sa-hero-pill mb-3">
+          <i class="bi bi-cpu"></i>
+          <span>Computer Vision • GLCM Texture • Machine Learning</span>
+        </div>
+        <h1 class="sa-hero-title mb-3">Intelligence That Starts With a Leaf.</h1>
+        <p class="lead text-light opacity-85 mb-4">
+          SmartAgri AI combines automated OpenCV leaf color segmentation, numerical texture and shape extraction, and trained machine learning classification on the PlantVillage dataset to deliver real-time plant health insights, PDF reports, and live agricultural analytics.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{{ url_for('detection_page') }}" class="btn sa-btn-primary btn-lg">
+            <i class="bi bi-search-heart me-2"></i>Start Plant Analysis
+          </a>
+          <a href="{{ url_for('dashboard_page') }}" class="btn sa-btn-outline-light btn-lg">
+            <i class="bi bi-graph-up-arrow me-2"></i>Explore Analytics
+          </a>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="sa-hero-card">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="fw-bold text-white"><i class="bi bi-activity me-2 text-success"></i>Live Pipeline Telemetry</span>
+            <span id="heroHealthBadge" class="badge bg-success-subtle text-success-emphasis rounded-pill px-3 py-2">Checking API...</span>
+          </div>
+          <div class="row g-3 text-white">
+            <div class="col-6">
+              <div class="p-3 rounded-3 bg-white bg-opacity-10">
+                <div class="small text-light opacity-75">Active Classifier</div>
+                <div class="fw-bold mt-1">{{ model_name }}</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 rounded-3 bg-white bg-opacity-10">
+                <div class="small text-light opacity-75">Supported Crops</div>
+                <div class="fw-bold mt-1">{{ supported_plants|length if supported_plants else 'Dynamic' }} Categories</div>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="p-3 rounded-3 bg-white bg-opacity-10">
+                <div class="small text-light opacity-75 mb-2">End-to-End Processing Stages</div>
+                <div class="d-flex flex-wrap gap-2 small">
+                  <span class="badge bg-success bg-opacity-25 border border-success border-opacity-50">HSV Segmentation</span>
+                  <span class="badge bg-success bg-opacity-25 border border-success border-opacity-50">GLCM Texture</span>
+                  <span class="badge bg-success bg-opacity-25 border border-success border-opacity-50">Shape Contours</span>
+                  <span class="badge bg-success bg-opacity-25 border border-success border-opacity-50">SQLite + PDF</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="py-5">
+  <div class="container py-2">
+    <div class="text-center mb-5">
+      <span class="badge bg-success-subtle text-success fw-bold px-3 py-2 rounded-pill mb-2">WORKFLOW</span>
+      <h2 class="fw-bold">How SmartAgri AI Works</h2>
+      <p class="text-muted mx-auto" style="max-width: 650px;">
+        Every prediction runs through the exact same standardized computer vision and machine learning pipeline used during training.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="sa-card sa-card-hover p-4 h-100">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div class="sa-icon-box"><i class="bi bi-card-checklist"></i></div>
+            <span class="sa-step-num">1</span>
+          </div>
+          <h5 class="fw-bold">Enter Crop & Upload Leaf</h5>
+          <p class="text-muted small mb-0">Provide farmer/region details, select a model-supported plant, growth stage, and upload a JPG/PNG leaf image.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="sa-card sa-card-hover p-4 h-100">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div class="sa-icon-box"><i class="bi bi-bounding-box"></i></div>
+            <span class="sa-step-num">2</span>
+          </div>
+          <h5 class="fw-bold">OpenCV Preprocessing</h5>
+          <p class="text-muted small mb-0">Images are validated, resized, denoised, converted to HSV, and segmented into green, yellow, and brown leaf regions.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="sa-card sa-card-hover p-4 h-100">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div class="sa-icon-box"><i class="bi bi-grid-3x3-gap"></i></div>
+            <span class="sa-step-num">3</span>
+          </div>
+          <h5 class="fw-bold">Feature Extraction</h5>
+          <p class="text-muted small mb-0">Extracts RGB/HSV statistics, color histograms, GLCM texture (contrast, homogeneity, energy, correlation), and leaf shape.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="sa-card sa-card-hover p-4 h-100">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div class="sa-icon-box"><i class="bi bi-file-earmark-medical"></i></div>
+            <span class="sa-step-num">4</span>
+          </div>
+          <h5 class="fw-bold">ML Diagnosis & Report</h5>
+          <p class="text-muted small mb-0">Trained ML classifies disease status with confidence scoring, saves to SQLite, updates Plotly charts, and exports PDF.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Main Features -->
+<section class="py-4">
+  <div class="container">
+    <div class="text-center mb-4">
+      <h2 class="fw-bold">Platform Capabilities</h2>
+      <p class="text-muted">Built as a complete full-stack Computer Vision and Data Analytics platform.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="sa-card p-4 h-100">
+          <div class="sa-icon-box mb-3"><i class="bi bi-palette2"></i></div>
+          <h5 class="fw-bold">HSV Color & Lesion Segmentation</h5>
+          <p class="text-muted small mb-0">Quantifies healthy green foliage alongside yellow chlorotic and brown necrotic percentages without relying on brittle single-threshold heuristics.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="sa-card p-4 h-100">
+          <div class="sa-icon-box mb-3"><i class="bi bi-shield-check"></i></div>
+          <h5 class="fw-bold">Confidence & Uncertainty Guardrails</h5>
+          <p class="text-muted small mb-0">Detects low-leaf-signal uploads, crop mismatches, and low-confidence cases below threshold, surfacing honest advisories instead of fabricated guesses.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="sa-card p-4 h-100">
+          <div class="sa-icon-box mb-3"><i class="bi bi-bar-chart-steps"></i></div>
+          <h5 class="fw-bold">10 Interactive Plotly Visualizations</h5>
+          <p class="text-muted small mb-0">Explore live detection trends, plant/location breakdowns, model evaluation metrics, confusion matrix, feature correlation, and color box plots.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Supported Plant Categories -->
+<section class="py-5">
+  <div class="container">
+    <div class="sa-card p-4 p-lg-5">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-5">
+          <span class="badge bg-success-subtle text-success fw-bold px-3 py-2 rounded-pill mb-2">PLANTVILLAGE TRAINED</span>
+          <h3 class="fw-bold mb-2">Supported Plant Categories</h3>
+          <p class="text-muted mb-3">
+            Categories are dynamically loaded from the trained model pipeline so the interface only exposes crops the classifier truly recognizes.
+          </p>
+          <a href="{{ url_for('detection_page') }}" class="btn sa-btn-primary">
+            Analyze a Leaf Now <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+        <div class="col-lg-7">
+          <div id="homeSupportedPlants" class="d-flex flex-wrap gap-2">
+            {% if supported_plants %}
+              {% for plant in supported_plants %}
+                <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle px-3 py-2 fs-6 fw-semibold rounded-pill">
+                  <i class="bi bi-flower1 me-1"></i>{{ plant }}
+                </span>
+              {% endfor %}
+            {% else %}
+              <div class="alert alert-warning mb-0 w-100">
+                <i class="bi bi-exclamation-triangle me-2"></i>Trained model artifacts not found yet. Run training to load supported plant categories.
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Tech Stack & Project Info -->
+<section class="pb-4">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="sa-card p-4 h-100">
+          <h4 class="fw-bold mb-3"><i class="bi bi-stack text-success me-2"></i>Technology Stack</h4>
+          <div class="row g-3 small">
+            <div class="col-sm-6">
+              <div class="p-3 rounded-3 bg-light h-100">
+                <div class="fw-bold text-success mb-1">Frontend & UI</div>
+                <div class="text-muted">HTML5, CSS3, Bootstrap 5, JavaScript (Fetch API), Plotly.js</div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="p-3 rounded-3 bg-light h-100">
+                <div class="fw-bold text-success mb-1">Backend & Database</div>
+                <div class="text-muted">Python Flask REST API, SQLite (`users`, `analyses`, `model_evaluations`), ReportLab PDF</div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="p-3 rounded-3 bg-light h-100">
+                <div class="fw-bold text-success mb-1">Computer Vision</div>
+                <div class="text-muted">OpenCV, Pillow, NumPy, Scikit-image (HSV, Otsu, Contours, GLCM)</div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="p-3 rounded-3 bg-light h-100">
+                <div class="fw-bold text-success mb-1">Machine Learning & Analytics</div>
+                <div class="text-muted">Scikit-learn (RF, SVM, KNN, Decision Tree), Pandas, Matplotlib, Seaborn</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="sa-card p-4 h-100 d-flex flex-column justify-content-between">
+          <div>
+            <h4 class="fw-bold mb-2"><i class="bi bi-mortarboard text-success me-2"></i>Project Information</h4>
+            <p class="text-muted small">
+              Designed as a reproducible academic Data Analytics, Computer Vision, and Full-Stack Engineering capstone. Includes 7 structured Jupyter notebooks, exported analytics CSVs, model comparison benchmarks, and automated PDF reporting.
+            </p>
+          </div>
+          <div class="d-flex flex-wrap gap-2 mt-3">
+            <a href="{{ url_for('about_page') }}" class="btn btn-outline-success fw-semibold">Read Project Documentation</a>
+            <a href="{{ url_for('setup_page') }}" class="btn btn-outline-secondary fw-semibold">Local Setup Guide</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", async () => {
+    const badge = document.getElementById("heroHealthBadge");
+    try {
+      const res = await fetch("/api/health");
+      const data = await res.json();
+      if (data.model_loaded) {
+        badge.className = "badge bg-success text-white rounded-pill px-3 py-2";
+        badge.textContent = "Model Online";
+      } else {
+        badge.className = "badge bg-warning text-dark rounded-pill px-3 py-2";
+        badge.textContent = "Model Not Loaded";
+      }
+    } catch {
+      badge.className = "badge bg-danger text-white rounded-pill px-3 py-2";
+      badge.textContent = "API Offline";
+    }
+  });
+</script>
+{% endblock %}

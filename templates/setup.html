@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Local Setup – SmartAgri AI{% endblock %}
+
+{% block content %}
+<section class="sa-hero sa-hero-compact">
+  <div class="container">
+    <span class="sa-hero-pill mb-2"><i class="bi bi-terminal"></i> Developer & Academic Execution Guide</span>
+    <h1 class="h2 fw-bold mb-1">Local Setup</h1>
+    <p class="mb-0 text-light opacity-75">Step-by-step commands to install dependencies, train models, run Flask, and execute pytest verification.</p>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="sa-card p-4 mb-4">
+          <h5 class="fw-bold mb-3">1. Environment & Dependencies</h5>
+          <pre class="bg-dark text-light p-3 rounded-3 small mb-0"><code>cd smart-agriculture
+python3 -m venv venv
+source venv/bin/activate
+pip install --upgrade pip
+pip install -r requirements.txt</code></pre>
+        </div>
+
+        <div class="sa-card p-4 mb-4">
+          <h5 class="fw-bold mb-3">2. Train ML Models on PlantVillage</h5>
+          <pre class="bg-dark text-light p-3 rounded-3 small mb-0"><code>python -m src.train_models --max-per-class 180 --workers 4</code></pre>
+          <p class="small text-muted mt-2 mb-0">Generates <code>models/plant_disease_model.pkl</code>, <code>models/preprocessing_pipeline.pkl</code>, analytics CSVs in <code>dataset/processed/</code>, and populates SQLite <code>model_evaluations</code>.</p>
+        </div>
+
+        <div class="sa-card p-4 mb-4">
+          <h5 class="fw-bold mb-3">3. Launch the Flask Web Server</h5>
+          <pre class="bg-dark text-light p-3 rounded-3 small mb-0"><code>python app.py
+# Open http://127.0.0.1:5000 in your browser</code></pre>
+        </div>
+
+        <div class="sa-card p-4">
+          <h5 class="fw-bold mb-3">4. Run Automated Test Suite</h5>
+          <pre class="bg-dark text-light p-3 rounded-3 small mb-0"><code>pytest -v</code></pre>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="sa-card p-4">
+          <h5 class="fw-bold mb-3"><i class="bi bi-heart-pulse text-success me-2"></i>Live System Readiness</h5>
+          <div id="setupHealthBox" class="small text-muted">Checking <code>/api/health</code>...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", async () => {
+    const box = document.getElementById("setupHealthBox");
+    try {
+      const res = await fetch("/api/health");
+      const data = await res.json();
+      box.innerHTML = `
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item d-flex justify-content-between px-0"><span>API Status</span><strong class="text-success">${data.status.toUpperCase()}</strong></li>
+          <li class="list-group-item d-flex justify-content-between px-0"><span>ML Model Loaded</span><strong>${data.model_loaded ? '<span class="text-success">Yes</span>' : '<span class="text-danger">No</span>'}</strong></li>
+          <li class="list-group-item d-flex justify-content-between px-0"><span>SQLite DB Ready</span><strong>${data.database_exists ? '<span class="text-success">Yes</span>' : '<span class="text-danger">No</span>'}</strong></li>
+        </ul>
+      `;
+    } catch {
+      box.innerHTML = '<div class="alert alert-danger mb-0">Failed to reach /api/health</div>';
+    }
+  });
+</script>
+{% endblock %}

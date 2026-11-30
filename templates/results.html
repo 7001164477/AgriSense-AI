@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis Result – SmartAgri AI{% endblock %}
+
+{% block content %}
+<section class="sa-hero sa-hero-compact">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <span class="sa-hero-pill mb-2"><i class="bi bi-clipboard2-pulse"></i> Automated Diagnostic Report</span>
+        <h1 class="h2 fw-bold mb-1">
+          {% if record %}Leaf Analysis Report #{{ record.analysis_id }}{% else %}Report Not Found{% endif %}
+        </h1>
+        <p class="mb-0 text-light opacity-75">Computer vision segmentation, extracted numerical features, ML classification, and crop guidance.</p>
+      </div>
+      <div class="d-flex gap-2">
+        {% if record %}
+          <a href="{{ url_for('download_report_pdf', analysis_id=record.analysis_id) }}" class="btn sa-btn-primary">
+            <i class="bi bi-file-earmark-pdf me-1"></i>Download Report (PDF)
+          </a>
+        {% endif %}
+        <a href="{{ url_for('detection_page') }}" class="btn sa-btn-outline-light">
+          <i class="bi bi-plus-circle me-1"></i>New Analysis
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    {% if error_message or not record %}
+      <div class="alert alert-danger">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error_message or "Analysis record unavailable." }}
+      </div>
+      <a href="{{ url_for('detection_page') }}" class="btn sa-btn-primary">Go to Plant Detection</a>
+    {% else %}
+
+      {% if record.warning_message %}
+        <div class="alert alert-warning border-warning d-flex align-items-start gap-2 mb-4">
+          <i class="bi bi-exclamation-triangle-fill fs-5 mt-1"></i>
+          <div>
+            <strong>Reliability & Verification Notice:</strong> {{ record.warning_message }}
+          </div>
+        </div>
+      {% endif %}
+
+      <div class="row g-4 mb-4">
+        <!-- B. Prediction Results Card -->
+        <div class="col-lg-8">
+          <div class="sa-card p-4 h-100">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-3 border-bottom">
+              <div>
+                <span class="text-muted small text-uppercase fw-bold">Prediction Result</span>
+                <h3 class="fw-bold mb-0 mt-1">{{ record.predicted_plant }} — {{ record.predicted_disease }}</h3>
+              </div>
+              {% if record.prediction_status == 'Healthy' %}
+                <span class="sa-status-badge sa-status-healthy"><i class="bi bi-check-circle-fill"></i> Healthy</span>
+              {% elif record.prediction_status == 'Diseased' %}
+                <span class="sa-status-badge sa-status-diseased"><i class="bi bi-bug-fill"></i> Diseased</span>
+              {% else %}
+                <span class="sa-status-badge sa-status-uncertain"><i class="bi bi-question-circle-fill"></i> Uncertain</span>
+              {% endif %}
+            </div>
+
+            <div class="row g-3 align-items-center mb-4">
+              <div class="col-sm-4">
+                <div class="p-3 rounded-3 bg-light">
+                  <div class="small text-muted fw-semibold">Model Confidence</div>
+                  <div class="fs-3 fw-bold text-success font-mono">{{ "%.2f"|format(record.confidence_score * 100) }}%</div>
+                  <div class="progress mt-2" style="height: 7px;">
+                    <div class="progress-bar bg-success" style="width: {{ (record.confidence_score * 100)|round(1) }}%"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-sm-4">
+                <div class="p-3 rounded-3 bg-light">
+                  <div class="small text-muted fw-semibold">Green Foliage Coverage</div>
+                  <div class="fs-3 fw-bold text-dark font-mono">{{ "%.1f"|format(record.green_pct) }}%</div>
+                  <small class="text-muted">Healthy chlorophyll range</small>
+                </div>
+              </div>
+              <div class="col-sm-4">
+                <div class="p-3 rounded-3 bg-light">
+                  <div class="small text-muted fw-semibold">Yellow / Brown Regions</div>
+                  <div class="fs-3 fw-bold text-dark font-mono">{{ "%.1f"|format(record.yellow_pct + record.brown_pct) }}%</div>
+                  <small class="text-muted">{{ "%.1f"|format(record.yellow_pct) }}% yellow · {{ "%.1f"|format(record.brown_pct) }}% brown</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- Visual Image Comparison -->
+            <h6 class="fw-bold mb-3"><i class="bi bi-images text-success me-2"></i>Leaf Image Processing Stages</h6>
+            <div class="row g-3 text-center">
+              <div class="col-md-4">
+                <div class="border rounded-3 p-2 bg-light">
+                  <img src="{{ url_for('static', filename='uploads/' + record.image_filename) }}" alt="Uploaded Leaf" class="img-fluid rounded-2" style="max-height: 210px; object-fit: contain;">
+                  <div class="small fw-semibold mt-2">Uploaded Original</div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="border rounded-3 p-2 bg-light">
+                  <img src="{{ url_for('static', filename='images/processed/' + record.processed_filename) }}" alt="Processed Leaf" class="img-fluid rounded-2" style="max-height: 210px; object-fit: contain;">
+                  <div class="small fw-semibold mt-2">Processed & Denoised</div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="border rounded-3 p-2 bg-light">
+                  <img src="{{ url_for('static', filename='images/processed/' + record.segmented_filename) }}" alt="Color Segmented Leaf" class="img-fluid rounded-2" style="max-height: 210px; object-fit: contain;">
+                  <div class="small fw-semibold mt-2">Color Segmentation</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- A. User Details Card -->
+        <div class="col-lg-4">
+          <div class="sa-card p-4 h-100">
+            <h5 class="fw-bold mb-3"><i class="bi bi-person-lines-fill text-success me-2"></i>User & Crop Details</h5>
+            <dl class="row mb-0 small">
+              <dt class="col-5 text-muted mb-2">User Name</dt>
+              <dd class="col-7 fw-semibold mb-2">{{ record.user_name }}</dd>
+
+              <dt class="col-5 text-muted mb-2">Location</dt>
+              <dd class="col-7 fw-semibold mb-2">{{ record.location }}, {{ record.state }}</dd>
+
+              <dt class="col-5 text-muted mb-2">Selected Plant</dt>
+              <dd class="col-7 fw-semibold mb-2">{{ record.plant_type }}</dd>
+
+              <dt class="col-5 text-muted mb-2">Growth Stage</dt>
+              <dd class="col-7 fw-semibold mb-2">{{ record.growth_stage }}</dd>
+
+              <dt class="col-5 text-muted mb-2">Reported Status</dt>
+              <dd class="col-7 fw-semibold mb-2">{{ record.plant_condition }}</dd>
+
+              <dt class="col-5 text-muted mb-2">Analysis Date</dt>
+              <dd class="col-7 fw-semibold font-mono mb-2">{{ record.analysis_date[:19].replace('T', ' ') }} UTC</dd>
+            </dl>
+            {% if record.additional_observations %}
+              <div class="mt-3 p-3 rounded-3 bg-light small">
+                <div class="fw-bold text-dark mb-1">Field Observations</div>
+                <div class="text-muted">{{ record.additional_observations }}</div>
+              </div>
+            {% endif %}
+            <div class="mt-4 d-grid gap-2">
+              <a href="{{ url_for('download_report_pdf', analysis_id=record.analysis_id) }}" class="btn sa-btn-primary">
+                <i class="bi bi-download me-1"></i>Download Full PDF Report
+              </a>
+              <a href="{{ url_for('dashboard_page') }}" class="btn btn-outline-success fw-semibold">
+                <i class="bi bi-bar-chart-line me-1"></i>View Updated Analytics
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- C. Extracted Numerical Features & D. Recommendations -->
+      <div class="row g-4">
+        <div class="col-lg-6">
+          <div class="sa-card p-4 h-100">
+            <h5 class="fw-bold mb-3"><i class="bi bi-sliders2 text-success me-2"></i>Image Analysis & Extracted Features</h5>
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered align-middle small mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Feature Category</th>
+                    <th>Metric</th>
+                    <th class="text-end">Value</th>
+                  </tr>
+                </thead>
+                <tbody class="font-mono">
+                  <tr><td>Color Segmentation</td><td>Green Pixel %</td><td class="text-end">{{ "%.2f"|format(record.features.get('green_pct', record.green_pct)) }}%</td></tr>
+                  <tr><td>Color Segmentation</td><td>Yellow Pixel %</td><td class="text-end">{{ "%.2f"|format(record.features.get('yellow_pct', record.yellow_pct)) }}%</td></tr>
+                  <tr><td>Color Segmentation</td><td>Brown Pixel %</td><td class="text-end">{{ "%.2f"|format(record.features.get('brown_pct', record.brown_pct)) }}%</td></tr>
+                  <tr><td>Color Statistics</td><td>Mean RGB (R, G, B)</td><td class="text-end">{{ "%.1f"|format(record.features.get('mean_r', 0)) }}, {{ "%.1f"|format(record.features.get('mean_g', 0)) }}, {{ "%.1f"|format(record.features.get('mean_b', 0)) }}</td></tr>
+                  <tr><td>Color Statistics</td><td>Mean HSV (H, S, V)</td><td class="text-end">{{ "%.1f"|format(record.features.get('mean_h', 0)) }}, {{ "%.1f"|format(record.features.get('mean_s', 0)) }}, {{ "%.1f"|format(record.features.get('mean_v', 0)) }}</td></tr>
+                  <tr><td>GLCM Texture</td><td>Contrast</td><td class="text-end">{{ "%.4f"|format(record.features.get('glcm_contrast', 0)) }}</td></tr>
+                  <tr><td>GLCM Texture</td><td>Homogeneity</td><td class="text-end">{{ "%.4f"|format(record.features.get('glcm_homogeneity', 0)) }}</td></tr>
+                  <tr><td>GLCM Texture</td><td>Energy</td><td class="text-end">{{ "%.4f"|format(record.features.get('glcm_energy', 0)) }}</td></tr>
+                  <tr><td>GLCM Texture</td><td>Correlation</td><td class="text-end">{{ "%.4f"|format(record.features.get('glcm_correlation', 0)) }}</td></tr>
+                  <tr><td>Shape Geometry</td><td>Leaf Area / Contour Area</td><td class="text-end">{{ "%.0f"|format(record.features.get('leaf_area', 0)) }} / {{ "%.0f"|format(record.features.get('contour_area', 0)) }} px²</td></tr>
+                  <tr><td>Shape Geometry</td><td>Perimeter / Aspect Ratio</td><td class="text-end">{{ "%.1f"|format(record.features.get('leaf_perimeter', 0)) }} px / {{ "%.3f"|format(record.features.get('aspect_ratio', 0)) }}</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="sa-card p-4 h-100">
+            <h5 class="fw-bold mb-3"><i class="bi bi-journal-medical text-success me-2"></i>Agricultural Recommendations</h5>
+            <p class="small text-dark">{{ record.recommendations.get('overview', '') }}</p>
+
+            {% if record.recommendations.get('symptoms') %}
+              <h6 class="fw-bold text-success small text-uppercase mt-3">Common Symptoms</h6>
+              <ul class="small text-muted mb-3">
+                {% for s in record.recommendations.get('symptoms', []) %}<li>{{ s }}</li>{% endfor %}
+              </ul>
+            {% endif %}
+
+            {% if record.recommendations.get('preventive_measures') %}
+              <h6 class="fw-bold text-success small text-uppercase">Preventive Measures</h6>
+              <ul class="small text-muted mb-3">
+                {% for m in record.recommendations.get('preventive_measures', []) %}<li>{{ m }}</li>{% endfor %}
+              </ul>
+            {% endif %}
+
+            {% if record.recommendations.get('care_suggestions') %}
+              <h6 class="fw-bold text-success small text-uppercase">General Crop Care Suggestions</h6>
+              <ul class="small text-muted mb-3">
+                {% for c in record.recommendations.get('care_suggestions', []) %}<li>{{ c }}</li>{% endfor %}
+              </ul>
+            {% endif %}
+
+            <div class="alert alert-success-subtle border border-success-subtle small mb-0">
+              <i class="bi bi-info-circle-fill text-success me-1"></i>
+              {{ record.recommendations.get('expert_notice', 'Consult a local agricultural expert for confirmation.') }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,5 @@
+model_name,accuracy,precision,recall,f1_score,cv_mean_accuracy,cv_std_accuracy,best_params,is_best
+Support Vector Machine,0.8393,0.8412,0.8393,0.8374,0.8216,0.0127,"{""C"": 12.0, ""gamma"": ""scale"", ""kernel"": ""rbf""}",True
+Random Forest,0.8041,0.8063,0.8041,0.8011,0.797,0.0093,"{""max_depth"": 24, ""min_samples_split"": 2, ""n_estimators"": 250}",False
+K-Nearest Neighbors,0.7373,0.7464,0.7373,0.7334,0.7296,0.013,"{""metric"": ""manhattan"", ""n_neighbors"": 7, ""weights"": ""distance""}",False
+Decision Tree,0.5627,0.5657,0.5627,0.5613,0.5599,0.0103,"{""criterion"": ""entropy"", ""max_depth"": 12, ""min_samples_split"": 2}",False

@@ -1,0 +1,3 @@
+analysis_id,user_name,location,state,plant_type,predicted_plant,predicted_disease,prediction_status,confidence_score,analysis_date
+2,Ankan Bag,kolkata,West Bengal,Tomato,Tomato,Uncertain (Closest: Late blight),Uncertain,0.1472,2026-11-30T16:37:57.465757+00:00
+1,Ankan Bag,hooghly,West Bengal,Orange,Potato,Early blight,Diseased,0.8441,2026-11-28T08:04:53.041139+00:00

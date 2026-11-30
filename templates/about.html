@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Project Information – SmartAgri AI{% endblock %}
+
+{% block content %}
+<section class="sa-hero sa-hero-compact">
+  <div class="container">
+    <span class="sa-hero-pill mb-2"><i class="bi bi-journal-code"></i> Academic & Technical Architecture</span>
+    <h1 class="h2 fw-bold mb-1">Project Information</h1>
+    <p class="mb-0 text-light opacity-75">Methodology, computer vision feature engineering, PlantVillage modeling, and dataset analytics.</p>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4 mb-4">
+      <div class="col-lg-6">
+        <div class="sa-card p-4 h-100">
+          <h4 class="fw-bold mb-3"><i class="bi bi-bullseye text-success me-2"></i>Objective & Scope</h4>
+          <p class="text-muted small">
+            SmartAgri AI is an end-to-end agricultural intelligence platform integrating leaf image preprocessing, quantitative feature extraction, classical supervised machine learning, SQLite persistence, interactive Plotly dashboards, and automated PDF clinical reporting.
+          </p>
+          <ul class="small text-muted mb-0">
+            <li><strong>Primary Dataset:</strong> PlantVillage (RGB color leaf images across healthy and diseased categories).</li>
+            <li><strong>Leakage Prevention:</strong> SHA-256 content deduplication before stratified 80/20 splitting and 5-fold StratifiedKFold cross-validation.</li>
+            <li><strong>Unified Pipeline:</strong> Identical OpenCV + scikit-image feature extractor runs during training and Flask live inference.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="sa-card p-4 h-100">
+          <h4 class="fw-bold mb-3"><i class="bi bi-diagram-3 text-success me-2"></i>Extracted Feature Vector (43 Features)</h4>
+          <div class="row g-2 small">
+            <div class="col-12 p-2 rounded bg-light">
+              <strong>Color Features (16):</strong> Mean & Std RGB, Mean & Std HSV, Green %, Yellow %, Brown %, Other % foliage ratios.
+            </div>
+            <div class="col-12 p-2 rounded bg-light">
+              <strong>HSV Histograms (16):</strong> Normalized 8-bin Hue, 4-bin Saturation, and 4-bin Value distributions within segmented leaf regions.
+            </div>
+            <div class="col-12 p-2 rounded bg-light">
+              <strong>GLCM Texture (5):</strong> Contrast, Homogeneity, Energy, Correlation, and Dissimilarity averaged across 4 orientations.
+            </div>
+            <div class="col-12 p-2 rounded bg-light">
+              <strong>Leaf Shape (6):</strong> Leaf Area, Perimeter, Contour Area, Aspect Ratio, Solidity, and Circularity.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% if pipeline and pipeline.get('model_evaluations') %}
+      <div class="sa-card p-4 mb-4">
+        <h4 class="fw-bold mb-3"><i class="bi bi-trophy text-success me-2"></i>Trained Model Comparison ({{ pipeline.get('best_model_name') }} Selected)</h4>
+        <div class="table-responsive">
+          <table class="table table-bordered align-middle mb-0 small">
+            <thead class="table-light">
+              <tr>
+                <th>Model</th>
+                <th class="text-end">Test Accuracy</th>
+                <th class="text-end">Precision</th>
+                <th class="text-end">Recall</th>
+                <th class="text-end">F1-Score</th>
+                <th class="text-end">5-Fold CV F1</th>
+                <th class="text-center">Selected</th>
+              </tr>
+            </thead>
+            <tbody class="font-mono">
+              {% for row in pipeline.get('model_evaluations', []) %}
+                <tr class="{% if row.is_best %}table-success fw-bold{% endif %}">
+                  <td class="font-sans">{{ row.model_name }}</td>
+                  <td class="text-end">{{ "%.2f"|format(row.accuracy * 100) }}%</td>
+                  <td class="text-end">{{ "%.2f"|format(row.precision * 100) }}%</td>
+                  <td class="text-end">{{ "%.2f"|format(row.recall * 100) }}%</td>
+                  <td class="text-end">{{ "%.2f"|format(row.f1_score * 100) }}%</td>
+                  <td class="text-end">{{ "%.2f"|format(row.cv_mean_accuracy * 100) }}%</td>
+                  <td class="text-center">{% if row.is_best %}<span class="badge bg-success">Best</span>{% else %}—{% endif %}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="sa-card p-4">
+      <h4 class="fw-bold mb-3"><i class="bi bi-journal-richtext text-success me-2"></i>Jupyter Notebook Workflow (`notebooks/`)</h4>
+      <div class="row g-3 small">
+        <div class="col-md-4"><div class="p-3 bg-light rounded-3"><code>01_dataset_collection.ipynb</code><br><span class="text-muted">Dataset discovery & structure validation</span></div></div>
+        <div class="col-md-4"><div class="p-3 bg-light rounded-3"><code>02_data_cleaning.ipynb</code><br><span class="text-muted">Corruption check & SHA-256 deduplication</span></div></div>
+        <div class="col-md-4"><div class="p-3 bg-light rounded-3"><code>03_exploratory_analysis.ipynb</code><br><span class="text-muted">Class balance & crop health EDA</span></div></div>
+        <div class="col-md-4"><div class="p-3 bg-light rounded-3"><code>04_image_processing.ipynb</code><br><span class="text-muted">OpenCV HSV segmentation & masking</span></div></div>
+        <div class="col-md-4"><div class="p-3 bg-light rounded-3"><code>05_feature_extraction.ipynb</code><br><span class="text-muted">Color, GLCM texture & shape CSV export</span></div></div>
+        <div class="col-md-4"><div class="p-3 bg-light rounded-3"><code>06_model_training.ipynb</code><br><span class="text-muted">RF, SVM, KNN, DT cross-validation</span></div></div>
+        <div class="col-md-4"><div class="p-3 bg-light rounded-3"><code>07_model_evaluation.ipynb</code><br><span class="text-muted">Confusion matrix & error interpretation</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
