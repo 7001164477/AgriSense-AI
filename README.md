@@ -109,8 +109,10 @@ Frontend	HTML5, CSS3, JavaScript
 UI Framework	Bootstrap 5
 Testing	Pytest
 Dataset	PlantVillage
+
 🏗️ Project Architecture
 text
+```
 SmartAgri-AI/
 │
 ├── app.py
@@ -160,6 +162,7 @@ SmartAgri-AI/
 ├── .gitignore
 └── README.md
 
+```
 ⚙️ Installation & Setup
 Prerequisites
 
